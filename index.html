@@ -55,7 +55,7 @@ section h2{font-size:2rem;margin-bottom:.4rem}
 .band{background:#e6eef2}
 .pagehead{padding:2.5rem 0 1rem}
 .pagehead h1{font-size:2.4rem}
-.tools{display:flex;flex-:wrap;gap:.7rem;margin:1rem 0}
+.tools{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
 input,select,textarea{font:inherit;padding:.6rem .8rem;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
 .tools input{flex:1;min-width:220px;width:auto}.tools select{width:auto}
 .tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
@@ -63,10 +63,11 @@ table{border-collapse:collapse;width:100%;min-width:860px}
 th{background:var(--ink);color:#fff;text-align:left;padding:.75rem 1rem;font:600 .95rem var(--f1)}
 td{padding:.7rem 1rem;border-top:1px solid var(--line);vertical-align:middle}
 tr:hover td{background:#f7fafb}
-.chip{display:inline-block;border-radius:99px;padding:.1rem .65rem;font-size:.85rem;font-weight:600}
+.chip{white-space:nowrap;display:inline-block;border-radius:99px;padding:.1rem .65rem;font-size:.85rem;font-weight:600}
 .in{background:#dff3e7;color:#1c6b3f}.low{background:#fdf0d2;color:#8a5a00}.out{background:#f9dcd8;color:#9b2a1d}
 .hb{display:inline-block;background:#fdf0d2;border:1px solid var(--amber);border-radius:6px;padding:0 .4rem;margin:0 .25rem .25rem 0;font-size:.85rem}
 .none{color:var(--mut)}
+td[data-label="Date added"]{white-space:nowrap}
 .formula{font-family:var(--f1);font-weight:500}
 .addbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin:1rem 0}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
@@ -86,6 +87,38 @@ footer{background:var(--ink);color:#9db4c0;text-align:center;padding:1.6rem 1rem
 @media(max-width:700px){header{flex-wrap:wrap;gap:.6rem}nav{order:3;width:100%;margin:0}}
 @media(prefers-reduced-motion:no-preference){.ph span{animation:rise .8s ease both}.ph span:nth-child(n){animation-delay:calc(var(--i)*40ms)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+@media(max-width:900px){
+ body{font-size:16px}
+ header{padding:.6rem 1rem;gap:.5rem;flex-wrap:wrap}
+ .brand{font-size:1.1rem}
+ nav{flex:0 0 100%;order:3;margin:0;overflow-x:auto;white-space:nowrap;gap:1.1rem;padding-bottom:.2rem;-webkit-overflow-scrolling:touch}
+ #auth{margin-left:auto}
+ .wrap{padding:0 1rem}
+ .hero{padding:2.5rem 0 0}.hero p{font-size:1.05rem}
+ .ph{margin-top:2rem!important;height:38px;font-size:.65rem}.ph span{padding-left:3px}
+ section{padding:2.2rem 0}section h2{font-size:1.6rem}
+ .pagehead{padding:1.5rem 0 .5rem}.pagehead h1{font-size:1.9rem}
+ .btn,input,select{min-height:44px}
+ .tools select{width:100%}
+ .menu{position:fixed;right:.8rem;top:60px;max-width:calc(100vw - 1.6rem)}
+ .loginwrap{padding:2rem 1rem}.loginbox{padding:1.5rem}
+ dialog{padding:1.1rem}
+ .toast{width:90vw;text-align:center}
+ .tw{background:transparent;border:0}
+ table{min-width:0}
+ thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem;margin-bottom:.8rem}
+ td{border:0;padding:.3rem 0 .3rem 6.8rem;position:relative;min-height:1.8rem}
+ tr:hover td{background:none}
+ td::before{content:attr(data-label);position:absolute;left:0;top:.3rem;width:6.4rem;font-weight:600;font-size:.9rem;color:var(--mut)}
+ td:first-child{padding-left:0;font-size:1.15rem}
+ td:first-child::before{display:none}
+ td:last-child:not([data-label]){padding-left:0}
+ td:not([data-label])::before{display:none}
+ td[colspan]{padding-left:0}
+}
 </style>
 </head>
 <body>
@@ -93,7 +126,8 @@ footer{background:var(--ink);color:#9db4c0;text-align:center;padding:1.6rem 1rem
   <div class="brand" onclick="go('home')">⚗ ChemCatalogue</div>
   <nav>
     <button data-r="home" onclick="go('home')">Home</button>
-    <button data-r="catalogue" onclick="go('catalogue')">Catalogue</button>
+    <button data-r="catalogue" onclick="go('catalogue')">Chemicals</button>
+    <button data-r="apparatus" onclick="go('apparatus')">Apparatus</button>
     <button onclick="go('home','sops')">Safety</button>
     <button onclick="go('home','about')">About</button>
   </nav>
@@ -134,23 +168,27 @@ const HAZ = {
   env:{i:"🐟",n:"Environmental hazard",d:"Harmful to aquatic life. Never pour down the drain; use the labelled waste bottle."}
 };
 const SOPS = [
- ["Concentrated Acids (HCl, H₂SO₄, HNO₃)",["Wear splash goggles, nitrile gloves, lab coat and apron; work in a fume hood.","Always add acid to water, slowly. Never add water to acid.","Carry bottles with both hands or in a bottle carrier.","Spill: neutralise with sodium bicarbonate, wipe, rinse. Skin or eye contact: flush with running water for 15 minutes and call the faculty-in-charge."]],
- ["Strong Bases (NaOH, KOH, NH₄OH)",["Dissolving NaOH gives off heat. Add pellets slowly to water and stir.","Keep ammonia solutions in the hood; the vapour irritates the lungs.","Spill: dilute with water, neutralise with dilute acetic acid, mop up."]],
- ["Flammable Solvents (acetone, ethanol, benzene, ether)",["No flames, hot plates or sparks nearby. Use a water bath or heating mantle.","Keep containers closed and quantities small. Store in a ventilated flammables cabinet.","Fire: use a CO₂ or dry-powder extinguisher, not water. Benzene is a carcinogen: use only in a hood and only when no substitute exists."]],
+ ["Concentrated acids (HCl, H₂SO₄, HNO₃)",["Wear splash goggles, nitrile gloves, lab coat and apron; work in a fume hood.","Always add acid to water, slowly. Never add water to acid.","Carry bottles with both hands or in a bottle carrier.","Spill: neutralise with sodium bicarbonate, wipe, rinse. Skin or eye contact: flush with running water for 15 minutes and call the faculty-in-charge."]],
+ ["Strong bases (NaOH, KOH, NH₄OH)",["Dissolving NaOH gives off heat. Add pellets slowly to water and stir.","Keep ammonia solutions in the hood; the vapour irritates the lungs.","Spill: dilute with water, neutralise with dilute acetic acid, mop up."]],
+ ["Flammable solvents (acetone, ethanol, benzene, ether)",["No flames, hot plates or sparks nearby. Use a water bath or heating mantle.","Keep containers closed and quantities small. Store in a ventilated flammables cabinet.","Fire: use a CO₂ or dry-powder extinguisher, not water. Benzene is a carcinogen: use only in a hood and only when no substitute exists."]],
  ["Oxidisers (KMnO₄, K₂Cr₂O₇, HNO₃)",["Store separately from organic chemicals, acids and reducing agents.","Never grind oxidisers with organic material or sulphur.","Chromium(VI) is carcinogenic. Collect all residues in the labelled heavy-metal waste bottle."]],
- ["Toxic and Heavy-Metal Compounds (Hg, Pb, Ba, As, Cd, cyanides)",["Handle with gloves in a hood. Never pipette by mouth.","Mercury spills: do not sweep. Use a mercury spill kit and report immediately.","Never mix cyanides with acid. Wash hands thoroughly after use.","Log every use in the register. Dispose only through the approved waste route."]]
+ ["Toxic and heavy-metal compounds (Hg, Pb, Ba, As, Cd, cyanides)",["Handle with gloves in a hood. Never pipette by mouth.","Mercury spills: do not sweep. Use a mercury spill kit and report immediately.","Never mix cyanides with acid. Wash hands thoroughly after use.","Log every use in the register. Dispose only through the approved waste route."]]
 ];
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fm=f=>esc(f).replace(/([A-Za-z\)])(\d+)/g,"$1<sub>$2</sub>");
-let chems=[],users=[],sess=null,unT=null;
+let chems=[],appar=[],users=[],sess=null,unT=null;
 const fbOK=FIREBASE_CONFIG.apiKey!=="PASTE_HERE";
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2600)}
+const AV={in:["In stock","in"],low:["Low stock","low"],out:["Out of stock","out"]};
+const CATS=["Glassware","Measuring instruments","Heating & cooling","Electrical instruments","Optical & spectroscopy","Stands & clamps","Safety equipment","Other"];
+const COND={good:["Good","in"],repair:["Needs repair","low"],damaged:["Damaged / out of use","out"]};
 let auth,db;
 if(fbOK){
  const app=initializeApp(FIREBASE_CONFIG);auth=getAuth(app);db=getFirestore(app);
  onSnapshot(query(collection(db,"chemicals")),sn=>{chems=sn.docs.map(d=>({id:d.id,...d.data()}));if($("#rows"))renderList()},()=>toast("Could not load the catalogue. Check your internet connection."));
+ onSnapshot(query(collection(db,"apparatus")),sn=>{appar=sn.docs.map(d=>({id:d.id,...d.data()}));if($("#arows"))renderApp()},()=>toast("Could not load the apparatus list. Check your internet connection."));
  onAuthStateChanged(auth,async u=>{
   if(unT){unT();unT=null}
   sess=null;users=[];
@@ -175,17 +213,18 @@ function renderAuth(){
   <div class="menu"><small>Signed in as <b>${esc(sess.user)}</b><br>${sess.admin?"Administrator (HOD)":"Teacher"}</small>
   ${sess.admin?`<button onclick="teachers()">👤 Manage teacher logins</button>`:""}
   <button onclick="exportData()">⬇ Export catalogue (backup)</button>
-  <button onclick="exportExcel()">⬇ Export as Excel (.xlsx)</button>
+  <button onclick="exportExcel()">📊 Export as Excel (.xlsx)</button>
   <button onclick="document.getElementById('imp').click()">⬆ Import catalogue</button>
   <button onclick="logout()">Sign out</button></div>
-  <input type="file" id="imp" accept=".json" hidden onchange="importData(this)"></div>`;
+  <input type="file" id="imp" accept=".json,.xlsx,.xls" hidden onchange="importData(this)"></div>`;
 }
 function render(anchor){
   const r=(location.hash||"#home").slice(1);
   document.querySelectorAll("nav button[data-r]").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
   renderAuth();
-  $("#view").innerHTML = r==="catalogue"?catalogue(): r==="login"?loginPage(): home();
+  $("#view").innerHTML = r==="catalogue"?catalogue(): r==="apparatus"?apparatusPage(): r==="login"?loginPage(): home();
   if(r==="catalogue") renderList();
+  if(r==="apparatus") renderApp();
   if(anchor){const e=document.getElementById(anchor);if(e)e.scrollIntoView({behavior:"smooth"})} else window.scrollTo(0,0);
 }
 
@@ -194,8 +233,8 @@ function home(){
   return `
   <div class="hero"><div class="wrap">
     <h1>Every chemical in our labs, in one place.</h1>
-    <p>The M.Sc. and B.Sc. chemistry laboratories of St. Mary's College, Sulthan Bathery share this catalogue: what we hold, how much is left, and how to handle it safely..</p>
-    <button class="btn alt" onclick="go('catalogue')">Open the chemical catalogue</button>
+    <p>The M.Sc. and B.Sc. chemistry laboratories share this catalogue: what we hold, how much is left, and how to handle it safely.</p>
+    <button class="btn alt" style="margin:.3rem .6rem .3rem 0" onclick="go('catalogue')">Open the chemical catalogue</button><button class="btn" style="margin:.3rem 0;background:transparent;border:1.5px solid #fff" onclick="go('apparatus')">Open the apparatus catalogue</button>
   </div>
   <div class="ph" aria-hidden="true" style="margin-top:3.5rem">${cols.map((c,i)=>`<span style="background:${c};--i:${i}">${i+1}</span>`).join("")}</div></div>
 
@@ -208,19 +247,23 @@ function home(){
    <div class="card"><h3>Indicators and standards</h3><p>Primary standards and indicators for volumetric analysis. Usually low hazard, but keep them labelled and dated.</p></div>
   </div></div></section>
 
+  <section style="padding-top:0"><div class="wrap"><h2>Laboratory apparatus</h2>
+  <p class="sub">A separate list of the glassware, instruments and equipment in both labs, with category, quantity, condition and shelf location.</p>
+  <button class="btn" onclick="go('apparatus')">Open the apparatus catalogue</button></div></section>
+
   <section class="band" id="sops"><div class="wrap"><h2>Standard operating procedures</h2>
   <p class="sub">Read the relevant procedure before you open a bottle. If you are unsure, ask the faculty-in-charge first.</p>
   ${SOPS.map(s=>`<details class="sop"><summary>${s[0]}</summary><div><ul>${s[1].map(x=>`<li>${x}</li>`).join("")}</ul></div></details>`).join("")}
-  <p style="margin-top:1rem"><b>Always:</b> Goggles and lab coat on, long hair tied back, no food or drink, know where the eyewash, shower and extinguisher are.</p></div></section>
+  <p style="margin-top:1rem"><b>Always:</b> goggles and lab coat on, long hair tied back, no food or drink, know where the eyewash, shower and extinguisher are.</p></div></section>
 
   <section><div class="wrap"><h2>Hazard symbols and what they mean</h2>
   <p class="sub">These are the GHS pictograms printed on reagent labels and shown beside chemicals in the catalogue.</p>
   <div class="grid">${Object.values(HAZ).map(h=>`<div class="card hz"><div class="dia"><i>${h.i}</i></div><div><h3>${h.n}</h3><p>${h.d}</p></div></div>`).join("")}</div></div></section>
 
-  <section class="band" id="about"><div class="wrap"><h2>St. Mary's College, Sulthan Bathery</h2>
-  <p class="sub" style="margin-bottom:.8rem">Department Of Chemistry,  Sulthan Bathery,  Kerala,  India</p>
-  <p style="max-width:68ch">Established in 1965, St. Mary's College, Sulthan Bathery is one of the pioneering higher education institutions in Wayanad, Kerala. Affiliated with the University of Calicut, the college is committed to academic excellence, holistic development and the promotion of knowledge and social responsibility.The Department of Chemistry at St. Mary's College provides a strong foundation in chemical sciences through quality teaching, practical laboratory training and research-oriented learning.</p>
-  <p style="margin-top:1rem">Contact: <a href="mailto:stmaryssby@gmail.com">stmaryssby@gmail.com</a></p></div></section>`;
+  <section class="band" id="about"><div class="wrap"><h2>About ${esc(COLLEGE.name)}</h2>
+  <p class="sub" style="margin-bottom:.8rem">${esc(COLLEGE.dept)} · ${esc(COLLEGE.place)}</p>
+  <p style="max-width:68ch">${esc(COLLEGE.text)}</p>
+  <p style="margin-top:1rem">Contact: <a href="mailto:${esc(COLLEGE.contact)}">${esc(COLLEGE.contact)}</a></p></div></section>`;
 }
 
 function catalogue(){
@@ -245,20 +288,66 @@ function catalogue(){
   <div class="tw"><table><thead><tr><th>Chemical</th><th>Formula</th><th>Lab</th><th>Shelf no.</th><th>Hazard warning</th><th>Availability</th><th>Date added</th>${ed?"<th></th>":""}</tr></thead><tbody id="rows"></tbody></table></div>
   <div style="height:3rem"></div></div>`;
 }
-const AV={in:["In stock","in"],low:["Low stock","low"],out:["Out of stock","out"]};
 function renderList(){
   const q=($("#s")?.value||"").toLowerCase(),lf=$("#lf")?.value||"",af=$("#af")?.value||"";
   const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)).filter(c=>
     (!q||(c.name+" "+c.formula+" "+c.haz.map(h=>HAZ[h]?.n).join(" ")).toLowerCase().includes(q))&&(!lf||c.lab.includes(lf))&&(!af||c.avail===af));
   $("#count").textContent=`${rows.length} of ${chems.length} chemicals`;
   $("#rows").innerHTML=rows.length?rows.map(c=>`<tr>
-   <td><b>${esc(c.name)}</b></td><td class="formula">${fm(c.formula)}</td><td>${esc(c.lab)}</td><td>${c.shelf?esc(c.shelf):'<span class="none">Not set</span>'}</td>
-   <td>${c.haz.length?c.haz.map(h=>HAZ[h]?`<span class="hb" title="${esc(HAZ[h].d)}">${HAZ[h].i} ${HAZ[h].n}</span>`:"").join(""):'<span class="none">No major hazard</span>'}</td>
-   <td>${sess?`<select aria-label="Availability of ${esc(c.name)}" onchange="setAv('${c.id}',this.value)" style="width:auto;padding:.3rem">${Object.entries(AV).map(([k,v])=>`<option value="${k}" ${k===c.avail?"selected":""}>${v[0]}</option>`).join("")}</select>`:`<span class="chip ${AV[c.avail][1]}">${AV[c.avail][0]}</span>`}
+   <td><b>${esc(c.name)}</b></td><td class="formula" data-label="Formula">${fm(c.formula)}</td><td data-label="Lab">${esc(c.lab)}</td><td data-label="Shelf no.">${c.shelf?esc(c.shelf):'<span class="none">Not set</span>'}</td>
+   <td data-label="Hazard">${c.haz.length?c.haz.map(h=>HAZ[h]?`<span class="hb" title="${esc(HAZ[h].d)}">${HAZ[h].i} ${HAZ[h].n}</span>`:"").join(""):'<span class="none">No major hazard</span>'}</td>
+   <td data-label="Availability">${sess?`<select aria-label="Availability of ${esc(c.name)}" onchange="setAv('${c.id}',this.value)" style="width:auto;padding:.3rem">${Object.entries(AV).map(([k,v])=>`<option value="${k}" ${k===c.avail?"selected":""}>${v[0]}</option>`).join("")}</select>`:`<span class="chip ${AV[c.avail][1]}">${AV[c.avail][0]}</span>`}
      <div class="none" style="font-size:.85rem">${esc(c.qty||"")}</div></td>
-   <td>${new Date(c.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td>
+   <td data-label="Date added">${new Date(c.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td>
    ${sess?`<td><button class="btn sm del" onclick="delChem('${c.id}')">Delete</button></td>`:""}</tr>`).join(""):`<tr><td colspan="8" class="none" style="padding:1.5rem">No chemical matches your search. Try a different name or formula${sess?", or add it above":""}.</td></tr>`;
 }
+function apparatusPage(){
+  const ed=!!sess;
+  const co=CATS.map(c=>`<option>${c}</option>`).join("");
+  return `<div class="wrap"><div class="pagehead"><h1>Apparatus catalogue</h1>
+  <p class="sub" style="margin:.4rem 0 0">${ed?"You are signed in: you can add, update and delete apparatus.":"Browsing is open to everyone. Sign in to add or delete apparatus."}</p></div>
+  ${ed?`<details class="addbox"><summary style="cursor:pointer;font:700 1.05rem var(--f1)">+ Add apparatus</summary>
+   <div class="row" style="margin-top:1rem">
+    <div><label for="an">Apparatus name</label><input id="an"></div>
+    <div><label for="ac">Category</label><select id="ac">${co}</select></div>
+    <div><label for="al">Lab</label><select id="al"><option>B.Sc</option><option>M.Sc</option><option>M.Sc + B.Sc</option></select></div>
+    <div><label for="aq">Quantity</label><input id="aq" type="number" min="0" value="1"></div>
+    <div><label for="ash">Shelf number</label><input id="ash"></div>
+    <div><label for="ak">Condition</label><select id="ak">${Object.entries(COND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
+   </div>
+   <button class="btn" style="margin-top:.8rem" onclick="addApp()">Add to catalogue</button></details>`:""}
+  <div class="tools"><input id="as" type="search" placeholder="Search by apparatus name or category" oninput="renderApp()" aria-label="Search apparatus">
+   <select id="alf" onchange="renderApp()" aria-label="Filter by lab"><option value="">Both labs</option><option>B.Sc</option><option>M.Sc</option></select>
+   <select id="acf" onchange="renderApp()" aria-label="Filter by category"><option value="">All categories</option>${co}</select>
+   <select id="akf" onchange="renderApp()" aria-label="Filter by condition"><option value="">Any condition</option>${Object.entries(COND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
+  <p id="acount" class="sub" style="margin-bottom:.6rem"></p>
+  <div class="tw"><table><thead><tr><th>Apparatus</th><th>Category</th><th>Lab</th><th>Shelf no.</th><th>Quantity</th><th>Condition</th><th>Date added</th>${ed?"<th></th>":""}</tr></thead><tbody id="arows"></tbody></table></div>
+  <div style="height:3rem"></div></div>`;
+}
+function renderApp(){
+  const q=($("#as")?.value||"").toLowerCase(),lf=$("#alf")?.value||"",cf=$("#acf")?.value||"",kf=$("#akf")?.value||"";
+  const rows=[...appar].sort((a,b)=>a.name.localeCompare(b.name)).filter(a=>
+    (!q||(a.name+" "+a.category).toLowerCase().includes(q))&&(!lf||a.lab.includes(lf))&&(!cf||a.category===cf)&&(!kf||a.cond===kf));
+  $("#acount").textContent=`${rows.length} of ${appar.length} items`;
+  $("#arows").innerHTML=rows.length?rows.map(a=>{const k=COND[a.cond]||COND.good;return `<tr>
+   <td><b>${esc(a.name)}</b></td><td data-label="Category">${esc(a.category||"Other")}</td><td data-label="Lab">${esc(a.lab)}</td>
+   <td data-label="Shelf no.">${a.shelf?esc(a.shelf):'<span class="none">Not set</span>'}</td>
+   <td data-label="Quantity">${sess?`<input type="number" min="0" value="${Number(a.qty)||0}" aria-label="Quantity of ${esc(a.name)}" onchange="setAppQty('${a.id}',this.value)" style="width:90px;padding:.3rem">`:esc(a.qty)}</td>
+   <td data-label="Condition">${sess?`<select aria-label="Condition of ${esc(a.name)}" onchange="setAppCond('${a.id}',this.value)" style="width:auto;padding:.3rem">${Object.entries(COND).map(([c,v])=>`<option value="${c}" ${c===a.cond?"selected":""}>${v[0]}</option>`).join("")}</select>`:`<span class="chip ${k[1]}">${k[0]}</span>`}</td>
+   <td data-label="Date added">${new Date(a.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td>
+   ${sess?`<td><button class="btn sm del" onclick="delApp('${a.id}')">Delete</button></td>`:""}</tr>`}).join(""):`<tr><td colspan="8" class="none" style="padding:1.5rem">No apparatus matches your search.${sess?" You can add it above.":""}</td></tr>`;
+}
+async function addApp(){
+  const n=$("#an").value.trim(),lab=$("#al").value;
+  if(!n){toast("Enter the apparatus name.");return}
+  if(appar.some(a=>a.name.toLowerCase()===n.toLowerCase()&&a.lab===lab)){toast(n+" is already listed for "+lab+".");return}
+  try{await addDoc(collection(db,"apparatus"),{name:n,category:$("#ac").value,lab,qty:Math.max(0,parseInt($("#aq").value)||0),shelf:$("#ash").value.trim(),cond:$("#ak").value,date:new Date().toISOString().slice(0,10)});
+    toast(n+" added to the catalogue.");$("#an").value="";$("#ash").value="";$("#aq").value="1"}
+  catch(e){toast("Could not add the apparatus. Check your connection and login.")}
+}
+async function delApp(id){const a=appar.find(x=>x.id===id);if(a&&confirm(`Delete ${a.name} from the catalogue?`)){try{await deleteDoc(doc(db,"apparatus",id));toast(a.name+" deleted.")}catch(e){toast("Could not delete. Check your login.")}}}
+async function setAppCond(id,v){try{await updateDoc(doc(db,"apparatus",id),{cond:v})}catch(e){toast("Could not update the condition.")}}
+async function setAppQty(id,v){try{await updateDoc(doc(db,"apparatus",id),{qty:Math.max(0,parseInt(v)||0)})}catch(e){toast("Could not update the quantity.")}}
 async function addChem(){
   const n=$("#n").value.trim(),f=$("#f").value.trim();
   if(!n||!f){toast("Enter both the chemical name and its formula.");return}
@@ -314,46 +403,71 @@ function exportData(){
   const b=new Blob([JSON.stringify({chems:chems.map(({id,...r})=>r)},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="chem-catalogue-backup.json";a.click();
 }
-  function loadXLSX(){
+function loadXLSX(){
   return new Promise((ok,fail)=>{
     if(window.XLSX)return ok();
-    const s=document.createElement("script");
-    s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
-    s.onload=ok;s.onerror=fail;document.head.appendChild(s);
+    const t=document.createElement("script");
+    t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    t.onload=ok;t.onerror=fail;document.head.appendChild(t);
   });
 }
 async function exportExcel(){
   try{
     await loadXLSX();
-    const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({
-      "Chemical":c.name,
-      "Formula":c.formula,
-      "Lab":c.lab,
-      "Shelf no.":c.shelf||"",
-      "Hazards":(c.haz||[]).map(h=>HAZ[h]?HAZ[h].n:h).join(", "),
-      "Availability":AV[c.avail]?AV[c.avail][0]:c.avail,
-      "Quantity":c.qty||"",
-      "Date added":c.date||""
-    }));
+    const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({"Chemical":c.name,"Formula":c.formula,"Lab":c.lab,"Shelf no.":c.shelf||"","Hazards":(c.haz||[]).map(h=>HAZ[h]?HAZ[h].n:h).join(", "),"Availability":AV[c.avail]?AV[c.avail][0]:c.avail,"Quantity":c.qty||"","Date added":c.date||""}));
     const ws=XLSX.utils.json_to_sheet(rows);
     ws["!cols"]=[{wch:28},{wch:18},{wch:14},{wch:10},{wch:36},{wch:14},{wch:12},{wch:12}];
-    const wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb,ws,"Catalogue");
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Catalogue");
     XLSX.writeFile(wb,"chem-catalogue.xlsx");
   }catch(e){toast("Could not create the Excel file. Check your internet connection.")}
 }
+function parseHaz(v){
+  return String(v||"").split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean).map(x=>{
+    if(HAZ[x])return x;
+    return Object.keys(HAZ).find(k=>HAZ[k].n.toLowerCase().startsWith(x))||null;
+  }).filter(Boolean);
+}
+function excelRow(r){
+  const g=(...n)=>{for(const k in r){if(n.includes(k.toLowerCase().replace(/[^a-z]/g,"")))return r[k]}return ""};
+  const dv=g("dateadded","date");
+  let date="";
+  if(dv instanceof Date&&!isNaN(dv))date=new Date(dv.getTime()-dv.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  else if(/^\d{4}-\d{2}-\d{2}/.test(String(dv)))date=String(dv).slice(0,10);
+  const av=String(g("availability","status")).toLowerCase();
+  return {name:String(g("chemical","name","chemicalname")).trim(),formula:String(g("formula")).trim(),lab:String(g("lab")).trim()||"B.Sc",shelf:String(g("shelfno","shelf","shelfnumber")).trim(),qty:String(g("quantity","qty")).trim(),avail:av.includes("out")?"out":av.includes("low")?"low":"in",haz:parseHaz(g("hazards","hazard")),date};
+}
 function importData(i){
-  const f=i.files[0];if(!f)return;const r=new FileReader();
-  r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.chems))throw 0;
-    const rows=d.chems.filter(c=>c.name&&c.formula);
-    for(let k=0;k<rows.length;k+=400){const b=writeBatch(db);
-      rows.slice(k,k+400).forEach(c=>b.set(doc(collection(db,"chemicals")),{name:String(c.name),formula:String(c.formula),lab:c.lab||"B.Sc",qty:c.qty||"",shelf:c.shelf||"",avail:c.avail||"in",haz:Array.isArray(c.haz)?c.haz:[],date:c.date||new Date().toISOString().slice(0,10)}));
-      await b.commit()}
-    toast(rows.length+" chemicals imported.")}catch(e){toast("That file could not be imported.")}i.value=""};
-  r.readAsText(f);
+  const f=i.files[0];if(!f)return;
+  const isX=/\.xlsx?$/i.test(f.name);
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      let rows;
+      if(isX){
+        await loadXLSX();
+        const wb=XLSX.read(r.result,{type:"array",cellDates:true});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""}).map(excelRow);
+      }else{
+        const d=JSON.parse(r.result);if(!Array.isArray(d.chems))throw 0;
+        rows=d.chems;
+      }
+      rows=rows.filter(c=>c.name&&c.formula);
+      const have=new Set(chems.map(c=>c.name.toLowerCase()));
+      const fresh=rows.filter(c=>{const k=String(c.name).toLowerCase();if(have.has(k))return false;have.add(k);return true});
+      for(let k=0;k<fresh.length;k+=400){
+        const b=writeBatch(db);
+        fresh.slice(k,k+400).forEach(c=>b.set(doc(collection(db,"chemicals")),{name:String(c.name).trim(),formula:String(c.formula).trim(),lab:c.lab||"B.Sc",qty:c.qty||"",shelf:c.shelf||"",avail:c.avail||"in",haz:Array.isArray(c.haz)?c.haz:[],date:c.date||new Date().toISOString().slice(0,10)}));
+        await b.commit();
+      }
+      const skipped=rows.length-fresh.length;
+      toast(fresh.length+" imported"+(skipped?", "+skipped+" skipped (already in the catalogue)":"")+".");
+    }catch(e){toast("That file could not be imported. Check the format.")}
+    i.value="";
+  };
+  if(isX)r.readAsArrayBuffer(f);else r.readAsText(f);
 }
 document.addEventListener("click",e=>{if(!e.target.closest(".profile"))document.querySelector(".menu")?.classList.remove("open")});
-Object.assign(window,{$,go,addChem,delChem,setAv,renderList,doLogin,logout,teachers,addTeacher,rmTeacher,exportData,importData,exportExcel});
+Object.assign(window,{$,go,addChem,delChem,setAv,renderList,doLogin,logout,teachers,addTeacher,rmTeacher,exportData,importData,exportExcel,addApp,delApp,setAppCond,setAppQty,renderApp});
 render();
 </script>
 </body>
