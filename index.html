@@ -152,8 +152,8 @@ const COLLEGE = {
   dept: "Department of Chemistry",
   place: "Sulthan Bathery, Kerala, India",
   text: "Established in 1965, St. Mary's College, Sulthan Bathery is one of the pioneering higher education institutions in Wayanad, Kerala. Affiliated with the University of Calicut, the college is committed to academic excellence, holistic development and the promotion of knowledge and social responsibility.The Department of Chemistry at St. Mary's College provides a strong foundation in chemical sciences through quality teaching, practical laboratory training and research-oriented learning.",
-  contact: "chemistry@yourcollege.edu.in",
-  website: "https://www.yourcollege.edu.in"
+  contact: "stmaryssby@gmail.com",
+  website: "http://stmarysbathery.ac.in/"
 };
 /* ====== PASTE YOUR FIREBASE SETTINGS HERE (see README, Section 7) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyCao1llz6A3kUzSOeLYEE6nyWD_9N87xU8",authDomain:"chemcatalogue-4e94f.firebaseapp.com",projectId:"chemcatalogue-4e94f",appId:"1:234445724022:web:a1849e78139c743d5d4257"};
@@ -173,12 +173,12 @@ const HAZ = {
   env:{i:"🐟",n:"Environmental hazard",d:"Harmful to aquatic life. Never pour down the drain; use the labelled waste bottle."}
 };
 const SOPS = [
- ["Concentrated Acids (HCl, H₂SO₄, HNO₃)",["Wear splash goggles, nitrile gloves, lab coat and apron; work in a fume hood.","Always add acid to water, slowly. Never add water to acid.","Carry bottles with both hands or in a bottle carrier.","Spill: neutralise with sodium bicarbonate, wipe, rinse. Skin or eye contact: flush with running water for 15 minutes and call the faculty-in-charge."]],
- ["Strong Bases (NaOH, KOH, NH₄OH)",["Dissolving NaOH gives off heat. Add pellets slowly to water and stir.","Keep ammonia solutions in the hood; the vapour irritates the lungs.","Spill: dilute with water, neutralise with dilute acetic acid, mop up."]],
- ["Flammable Solvents (acetone, ethanol, benzene, ether)",["No flames, hot plates or sparks nearby. Use a water bath or heating mantle.","Keep containers closed and quantities small. Store in a ventilated flammables cabinet.","Fire: use a CO₂ or dry-powder extinguisher, not water. Benzene is a carcinogen: use only in a hood and only when no substitute exists."]],
- ["Oxidisers (KMnO₄, K₂Cr₂O₇, HNO₃)",["Store separately from organic chemicals, acids and reducing agents.","Never grind oxidisers with organic material or sulphur.","Chromium(VI) is carcinogenic. Collect all residues in the labelled heavy-metal waste bottle."]],
- ["Toxic and Heavy-metal compounds (Hg, Pb, Ba, As, Cd, cyanides)",["Handle with gloves in a hood. Never pipette by mouth.","Mercury spills: do not sweep. Use a mercury spill kit and report immediately.","Never mix cyanides with acid. Wash hands thoroughly after use.","Log every use in the register. Dispose only through the approved waste route."]]
  ["Green protocol for using chemicals",["Plan the experiment first and use the smallest quantity that works (micro-scale where possible).","Choose the least hazardous chemical or solvent that will do the job, for example water or ethanol instead of benzene or chlorinated solvents.","Measure only what you need and never return unused chemical to the stock bottle.","Keep containers closed, label everything and work in a fume hood for volatile or toxic chemicals.","Save energy and water: switch off heaters, stirrers and taps when finished.","Sort waste into the correct labelled bottles. Never pour solvents, heavy metals or oxidisers down the drain.","Recover and reuse solvents and metals where possible, and hand over full waste bottles to the faculty-in-charge."]],
+ ["Concentrated acids (HCl, H₂SO₄, HNO₃)",["Wear splash goggles, nitrile gloves, lab coat and apron; work in a fume hood.","Always add acid to water, slowly. Never add water to acid.","Carry bottles with both hands or in a bottle carrier.","Spill: neutralise with sodium bicarbonate, wipe, rinse. Skin or eye contact: flush with running water for 15 minutes and call the faculty-in-charge."]],
+ ["Strong bases (NaOH, KOH, NH₄OH)",["Dissolving NaOH gives off heat. Add pellets slowly to water and stir.","Keep ammonia solutions in the hood; the vapour irritates the lungs.","Spill: dilute with water, neutralise with dilute acetic acid, mop up."]],
+ ["Flammable solvents (acetone, ethanol, benzene, ether)",["No flames, hot plates or sparks nearby. Use a water bath or heating mantle.","Keep containers closed and quantities small. Store in a ventilated flammables cabinet.","Fire: use a CO₂ or dry-powder extinguisher, not water. Benzene is a carcinogen: use only in a hood and only when no substitute exists."]],
+ ["Oxidisers (KMnO₄, K₂Cr₂O₇, HNO₃)",["Store separately from organic chemicals, acids and reducing agents.","Never grind oxidisers with organic material or sulphur.","Chromium(VI) is carcinogenic. Collect all residues in the labelled heavy-metal waste bottle."]],
+ ["Toxic and heavy-metal compounds (Hg, Pb, Ba, As, Cd, cyanides)",["Handle with gloves in a hood. Never pipette by mouth.","Mercury spills: do not sweep. Use a mercury spill kit and report immediately.","Never mix cyanides with acid. Wash hands thoroughly after use.","Log every use in the register. Dispose only through the approved waste route."]]
 ];
 
 const $=s=>document.querySelector(s);
@@ -220,7 +220,7 @@ function renderAuth(){
   ${sess.admin?`<button onclick="teachers()">👤 Manage teacher logins</button>`:""}
   <button onclick="exportData()">⬇ Export catalogue (backup)</button>
   <button onclick="exportExcel()">📊 Export as Excel (.xlsx)</button>
-  <button onclick="document.getElementById('imp').click()">⬆ Import catalogue</button>
+  <button onclick="document.getElementById('imp').click()">⬆ Import chemicals (Excel / JSON)</button>
   <button onclick="logout()">Sign out</button></div>
   <input type="file" id="imp" accept=".json,.xlsx,.xls" hidden onchange="importData(this)"></div>`;
 }
@@ -239,7 +239,7 @@ function home(){
   return `
   <div class="hero"><div class="wrap">
     <h1>Every chemical in our labs, in one place.</h1>
-    <p>The M.Sc. and B.Sc. chemistry laboratories of St. Mary's College, Sulthan Bathery share this catalogue: what we hold, how much is left, and how to handle it safely.</p>
+    <p>The M.Sc. and B.Sc. chemistry laboratories share this catalogue: what we hold, how much is left, and how to handle it safely.</p>
     <button class="btn alt" style="margin:.3rem .6rem .3rem 0" onclick="openWithNotice('chem')">Open the chemical catalogue</button><button class="btn" style="margin:.3rem 0;background:transparent;border:1.5px solid #fff" onclick="openWithNotice('app')">Open the apparatus catalogue</button>
   </div>
   <div class="ph" aria-hidden="true" style="margin-top:3.5rem">${cols.map((c,i)=>`<span style="background:${c};--i:${i}">${i+1}</span>`).join("")}</div></div>
@@ -247,10 +247,10 @@ function home(){
   <section><div class="wrap"><h2>About the chemicals</h2>
   <p class="sub">The catalogue records each reagent's name, formula, hazards, stock status and the date it was added. Stock is shared across both labs.</p>
   <div class="grid">
-   <div class="card"><h3>Acids and Bases</h3><p>HCl, H₂SO₄, HNO₃, NaOH and ammonia for titrations, digestions and pH work. Most are corrosive.</p></div>
-   <div class="card"><h3>Salts and Metal Compounds</h3><p>Sulphates, nitrates, chlorides and dichromates for qualitative analysis, gravimetry and synthesis. Some are toxic or harm aquatic life.</p></div>
-   <div class="card"><h3>Organic Solvents</h3><p>Acetone, ethanol, benzene and others for extraction, recrystallisation and chromatography. Most are flammable.</p></div>
-   <div class="card"><h3>Indicators and Standards</h3><p>Primary standards and indicators for volumetric analysis. Usually low hazard, but keep them labelled and dated.</p></div>
+   <div class="card"><h3>Acids and bases</h3><p>HCl, H₂SO₄, HNO₃, NaOH and ammonia for titrations, digestions and pH work. Most are corrosive.</p></div>
+   <div class="card"><h3>Salts and metal compounds</h3><p>Sulphates, nitrates, chlorides and dichromates for qualitative analysis, gravimetry and synthesis. Some are toxic or harm aquatic life.</p></div>
+   <div class="card"><h3>Organic solvents</h3><p>Acetone, ethanol, benzene and others for extraction, recrystallisation and chromatography. Most are flammable.</p></div>
+   <div class="card"><h3>Indicators and standards</h3><p>Primary standards and indicators for volumetric analysis. Usually low hazard, but keep them labelled and dated.</p></div>
   </div></div></section>
 
   <section style="padding-top:0"><div class="wrap"><h2>Laboratory apparatus</h2>
@@ -286,7 +286,8 @@ function catalogue(){
     <div><label for="a">Availability</label><select id="a"><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
    </div>
    <div class="checks">${Object.entries(HAZ).map(([k,h])=>`<label><input type="checkbox" value="${k}" class="hk"> ${h.i} ${h.n}</label>`).join("")}</div>
-   <button class="btn" onclick="addChem()">Add to catalogue</button></details>`:""}  ${ed?`<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 1rem"><button class="btn ghost sm" onclick="exportExcel()">📊 Export Excel</button><button class="btn ghost sm" onclick="exportData()">⬇ Export JSON</button><button class="btn ghost sm" onclick="document.getElementById('cimp').click()">⬆ Import Excel / JSON</button><input type="file" id="cimp" accept=".json,.xlsx,.xls" hidden onchange="importData(this)"></div>`:""}
+   <button class="btn" onclick="addChem()">Add to catalogue</button></details>`:""}
+  ${ed?`<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 1rem"><button class="btn ghost sm" onclick="exportExcel()">📊 Export Excel</button><button class="btn ghost sm" onclick="exportData()">⬇ Export JSON</button><button class="btn ghost sm" onclick="document.getElementById('cimp').click()">⬆ Import Excel / JSON</button><input type="file" id="cimp" accept=".json,.xlsx,.xls" hidden onchange="importData(this)"></div>`:""}
   <div class="tools"><input id="s" type="search" placeholder="Search by name, formula or hazard" oninput="renderList()" aria-label="Search chemicals">
    <select id="lf" onchange="renderList()" aria-label="Filter by lab"><option value="">Both labs</option><option>B.Sc</option><option>M.Sc</option></select>
    <select id="af" onchange="renderList()" aria-label="Filter by availability"><option value="">Any availability</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
@@ -512,7 +513,7 @@ const NOTICES={
 };
 function openWithNotice(k){
   const n=NOTICES[k],d=$("#dlg");
-   if((location.hash||"").slice(1)===n.go)return;
+  if((location.hash||"").slice(1)===n.go)return;
   d.innerHTML=`<h2 style="font-size:1.4rem">${n.title}</h2>`+n.secs.map(x=>`<h3 style="margin:1rem 0 .4rem;font-size:1.05rem">${x[0]}</h3><ul style="padding-left:1.2rem">${x[1].map(t=>`<li>${t}</li>`).join("")}</ul>`).join("")+`<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1.2rem"><button class="btn ghost" onclick="$('#dlg').close()">Cancel</button><button class="btn" onclick="$('#dlg').close();go('${n.go}')">${n.btn}</button></div>`;
   d.showModal();d.scrollTop=0;
 }
