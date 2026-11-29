@@ -119,6 +119,10 @@ footer{background:var(--ink);color:#9db4c0;text-align:center;padding:1.6rem 1rem
  td:not([data-label])::before{display:none}
  td[colspan]{padding-left:0}
 }
+ dialog{margin:auto;max-height:88vh;overflow-y:auto}
+.aboutbg{position:relative;overflow:hidden}
+.aboutbg::before{content:"";position:absolute;inset:0;background:url("college.jpg") center/cover no-repeat;opacity:.15;pointer-events:none}
+.aboutbg .wrap{position:relative}
 </style>
 </head>
 <body>
@@ -148,7 +152,9 @@ const COLLEGE = {
   dept: "Department of Chemistry",
   place: "City, Kerala, India",
   text: "Write a short introduction to your college and the chemistry department here. Mention the M.Sc. and B.Sc. programmes, the laboratories, and who looks after the chemical store.",
-  contact: "chemistry@yourcollege.edu.in"
+  contact: "stmaryssby@gmail.com",
+  website: "http://stmarysbathery.ac.in/"
+};
 };
 /* ====== PASTE YOUR FIREBASE SETTINGS HERE (see README, Section 7) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyCao1llz6A3kUzSOeLYEE6nyWD_9N87xU8",authDomain:"chemcatalogue-4e94f.firebaseapp.com",projectId:"chemcatalogue-4e94f",appId:"1:234445724022:web:a1849e78139c743d5d4257"};
@@ -234,7 +240,7 @@ function home(){
   <div class="hero"><div class="wrap">
     <h1>Every chemical in our labs, in one place.</h1>
     <p>The M.Sc. and B.Sc. chemistry laboratories share this catalogue: what we hold, how much is left, and how to handle it safely.</p>
-    <button class="btn alt" style="margin:.3rem .6rem .3rem 0" onclick="go('catalogue')">Open the chemical catalogue</button><button class="btn" style="margin:.3rem 0;background:transparent;border:1.5px solid #fff" onclick="go('apparatus')">Open the apparatus catalogue</button>
+    <button class="btn alt" style="margin:.3rem .6rem .3rem 0" onclick="openWithNotice('chem')">Open the chemical catalogue</button><button class="btn" style="margin:.3rem 0;background:transparent;border:1.5px solid #fff" onclick="openWithNotice('app')">Open the apparatus catalogue</button>
   </div>
   <div class="ph" aria-hidden="true" style="margin-top:3.5rem">${cols.map((c,i)=>`<span style="background:${c};--i:${i}">${i+1}</span>`).join("")}</div></div>
 
@@ -260,10 +266,10 @@ function home(){
   <p class="sub">These are the GHS pictograms printed on reagent labels and shown beside chemicals in the catalogue.</p>
   <div class="grid">${Object.values(HAZ).map(h=>`<div class="card hz"><div class="dia"><i>${h.i}</i></div><div><h3>${h.n}</h3><p>${h.d}</p></div></div>`).join("")}</div></div></section>
 
-  <section class="band" id="about"><div class="wrap"><h2>About ${esc(COLLEGE.name)}</h2>
+  <section class="band aboutbg" id="about"><div class="wrap"><h2>About ${esc(COLLEGE.name)}</h2>
   <p class="sub" style="margin-bottom:.8rem">${esc(COLLEGE.dept)} · ${esc(COLLEGE.place)}</p>
   <p style="max-width:68ch">${esc(COLLEGE.text)}</p>
-  <p style="margin-top:1rem">Contact: <a href="mailto:${esc(COLLEGE.contact)}">${esc(COLLEGE.contact)}</a></p></div></section>`;
+  <p style="margin-top:1rem">Contact: <a href="mailto:${esc(COLLEGE.contact)}">$esc(COLLEGE.contact)}</a><br>Website: <a href="${esc(COLLEGE.website)}" target="_blank" rel="noopener">${esc(COLLEGE.website)}</a></p></div></section>`;
 }
 
 function catalogue(){
@@ -315,7 +321,7 @@ function apparatusPage(){
     <div><label for="ash">Shelf number</label><input id="ash"></div>
     <div><label for="ak">Condition</label><select id="ak">${Object.entries(COND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
    </div>
-   <button class="btn" style="margin-top:.8rem" onclick="addApp()">Add to catalogue</button></details>`:""}
+   <button class="btn" style="margin-top:.8rem" onclick="addApp()">Add to catalogue</button></details>`:""}  ${ed?`<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 1rem"><button class="btn ghost sm" onclick="exportAppExcel()">📊 Export Excel</button><button class="btn ghost sm" onclick="exportAppJSON()">⬇ Export JSON</button><button class="btn ghost sm" onclick="document.getElementById('aimp').click()">⬆ Import Excel / JSON</button><input type="file" id="aimp" accept=".json,.xlsx,.xls" hidden onchange="importApp(this)"></div>`:""}
   <div class="tools"><input id="as" type="search" placeholder="Search by apparatus name or category" oninput="renderApp()" aria-label="Search apparatus">
    <select id="alf" onchange="renderApp()" aria-label="Filter by lab"><option value="">Both labs</option><option>B.Sc</option><option>M.Sc</option></select>
    <select id="acf" onchange="renderApp()" aria-label="Filter by category"><option value="">All categories</option>${co}</select>
@@ -467,7 +473,104 @@ function importData(i){
   if(isX)r.readAsArrayBuffer(f);else r.readAsText(f);
 }
 document.addEventListener("click",e=>{if(!e.target.closest(".profile"))document.querySelector(".menu")?.classList.remove("open")});
-Object.assign(window,{$,go,addChem,delChem,setAv,renderList,doLogin,logout,teachers,addTeacher,rmTeacher,exportData,importData,exportExcel,addApp,delApp,setAppCond,setAppQty,renderApp});
+ const NOTICES={
+ chem:{title:"Before you use chemicals",go:"catalogue",btn:"I understand, open the chemical catalogue",secs:[
+  ["Green protocol for using chemicals",[
+   "Read the label and the Safety Data Sheet before you open any bottle.",
+   "Plan the experiment first and use the smallest quantity that works (micro-scale where possible).",
+   "Choose the least hazardous chemical or solvent that will do the job (for example water or ethanol instead of benzene or chlorinated solvents).",
+   "Measure only what you need. Never return unused chemical to the stock bottle.",
+   "Keep containers closed, work in a fume hood for volatile or toxic chemicals, and label every container.",
+   "Save energy and water: switch off heaters, stirrers and taps when not in use.",
+   "Wear goggles, lab coat and gloves, and keep food and drink out of the lab."]],
+  ["Chemical waste management",[
+   "Sort waste at the bench: halogenated solvents, non-halogenated solvents, acids, bases, heavy-metal waste, oxidisers, solid waste and broken glass each have their own container.",
+   "Label every waste bottle with its contents and the date, and keep it closed.",
+   "Never pour solvents, heavy metals, mercury, cyanides or oxidisers down the drain.",
+   "Never mix incompatible wastes, for example acids with cyanides or bleach, or oxidisers with organic waste.",
+   "Treat or neutralise only small amounts of simple acids and bases, and only if your department allows it.",
+   "Recover and reuse solvents and metals such as silver where possible.",
+   "Hand over full waste bottles to the faculty-in-charge for approved disposal."]]]},
+ app:{title:"Before you handle apparatus",go:"apparatus",btn:"I understand, open the apparatus catalogue",secs:[
+  ["Risks of using glassware",[
+   "Cuts from broken, chipped or cracked glass, and from glass tubing and thermometers.",
+   "Cracking or shattering from sudden heating or cooling (thermal shock).",
+   "Implosion or explosion when glassware is under vacuum or heated in a closed system.",
+   "Burns from hot glass, which looks the same as cold glass.",
+   "Chemical splashes and spills when glassware breaks, and slips on wet floors.",
+   "Fire or electric shock from hot plates, heating mantles and other electrical equipment."]],
+  ["Accident precautions when handling apparatus",[
+   "Inspect glassware before use and discard anything cracked, chipped or star-cracked.",
+   "Never heat a closed system. Use clamps and stands that are secure and the right size.",
+   "Use a cloth and a little lubricant when fitting tubing, thermometers or stoppers, and never force them.",
+   "Let hot glass cool, and use tongs or heat-resistant gloves.",
+   "Carry glassware with both hands. Never carry it by the neck or in your pockets.",
+   "Put broken glass in the labelled glass-waste bin using a brush and dustpan, never bare hands.",
+   "Unplug electrical equipment before cleaning, and keep cables away from water and hot surfaces.",
+   "Report every breakage or injury to the faculty-in-charge. For a burn, cool it under running water for 10 to 20 minutes and get help."]]]}
+};
+function openWithNotice(k){
+  const n=NOTICES[k],d=$("#dlg");
+  d.innerHTML=`<h2 style="font-size:1.4rem">${n.title}</h2>`+n.secs.map(x=>`<h3 style="margin:1rem 0 .4rem;font-size:1.05rem">${x[0]}</h3><ul style="padding-left:1.2rem">${x[1].map(t=>`<li>${t}</li>`).join("")}</ul>`).join("")+`<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1.2rem"><button class="btn ghost" onclick="$('#dlg').close()">Cancel</button><button class="btn" onclick="$('#dlg').close();go('${n.go}')">${n.btn}</button></div>`;
+  d.showModal();d.scrollTop=0;
+}
+const cleanApp=c=>({name:String(c.name||"").trim(),category:CATS.includes(c.category)?c.category:"Other",lab:c.lab||"B.Sc",qty:Math.max(0,parseInt(c.qty)||0),shelf:String(c.shelf||"").trim(),cond:COND[c.cond]?c.cond:"good",date:c.date||new Date().toISOString().slice(0,10)});
+function exportAppJSON(){
+  const b=new Blob([JSON.stringify({apparatus:appar.map(({id,...r})=>r)},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="apparatus-backup.json";a.click();
+}
+async function exportAppExcel(){
+  try{
+    await loadXLSX();
+    const rows=[...appar].sort((a,b)=>a.name.localeCompare(b.name)).map(a=>({"Apparatus":a.name,"Category":a.category||"Other","Lab":a.lab,"Shelf no.":a.shelf||"","Quantity":Number(a.qty)||0,"Condition":(COND[a.cond]||COND.good)[0],"Date added":a.date||""}));
+    const ws=XLSX.utils.json_to_sheet(rows);
+    ws["!cols"]=[{wch:28},{wch:24},{wch:14},{wch:10},{wch:10},{wch:22},{wch:12}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Apparatus");
+    XLSX.writeFile(wb,"apparatus-catalogue.xlsx");
+  }catch(e){toast("Could not create the Excel file. Check your internet connection.")}
+}
+function appExcelRow(r){
+  const g=(...n)=>{for(const k in r){if(n.includes(k.toLowerCase().replace(/[^a-z]/g,"")))return r[k]}return ""};
+  const dv=g("dateadded","date");
+  let date="";
+  if(dv instanceof Date&&!isNaN(dv))date=new Date(dv.getTime()-dv.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  else if(/^\d{4}-\d{2}-\d{2}/.test(String(dv)))date=String(dv).slice(0,10);
+  const cat=String(g("category")).trim().toLowerCase();
+  const k=String(g("condition","status")).toLowerCase();
+  const q=g("quantity","qty");
+  return {name:String(g("apparatus","name","apparatusname")).trim(),category:CATS.find(c=>c.toLowerCase()===cat)||"Other",lab:String(g("lab")).trim()||"B.Sc",shelf:String(g("shelfno","shelf","shelfnumber")).trim(),qty:q===""?1:q,cond:k.includes("damag")||k.includes("out")?"damaged":k.includes("repair")?"repair":"good",date};
+}
+function importApp(i){
+  const f=i.files[0];if(!f)return;
+  const isX=/\.xlsx?$/i.test(f.name);
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      let rows;
+      if(isX){
+        await loadXLSX();
+        const wb=XLSX.read(r.result,{type:"array",cellDates:true});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""}).map(appExcelRow);
+      }else{
+        const d=JSON.parse(r.result);if(!Array.isArray(d.apparatus))throw 0;
+        rows=d.apparatus;
+      }
+      rows=rows.filter(c=>c.name).map(cleanApp).filter(c=>c.name);
+      const have=new Set(appar.map(a=>a.name.toLowerCase()+"|"+a.lab));
+      const fresh=rows.filter(c=>{const k=c.name.toLowerCase()+"|"+c.lab;if(have.has(k))return false;have.add(k);return true});
+      for(let k=0;k<fresh.length;k+=400){
+        const b=writeBatch(db);
+        fresh.slice(k,k+400).forEach(c=>b.set(doc(collection(db,"apparatus")),c));
+        await b.commit();
+      }
+      const skipped=rows.length-fresh.length;
+      toast(fresh.length+" imported"+(skipped?", "+skipped+" skipped (already listed)":"")+".");
+    }catch(e){toast("That file could not be imported. Check the format.")}
+    i.value="";
+  };
+  if(isX)r.readAsArrayBuffer(f);else r.readAsText(f);
+}
+Object.assign(window,{$,go,addChem,delChem,setAv,renderList,doLogin,logout,teachers,addTeacher,rmTeacher,exportData,importData,exportExcel,addApp,delApp,setAppCond,setAppQty,renderApp,openWithNotice,exportAppExcel,exportAppJSON,importApp});
 render();
 </script>
 </body>
