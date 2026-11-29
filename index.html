@@ -119,7 +119,7 @@ footer{background:var(--ink);color:#9db4c0;text-align:center;padding:1.6rem 1rem
  td:not([data-label])::before{display:none}
  td[colspan]{padding-left:0}
 }
- dialog{margin:auto;max-height:88vh;overflow-y:auto}
+dialog{margin:auto;max-height:88vh;overflow-y:auto}
 .aboutbg{position:relative;overflow:hidden}
 .aboutbg::before{content:"";position:absolute;inset:0;background:url("college.jpg") center/cover no-repeat;opacity:.15;pointer-events:none}
 .aboutbg .wrap{position:relative}
@@ -148,13 +148,12 @@ import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOu
 import {getFirestore,collection,doc,addDoc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 /* ====== EDIT THESE: college details shown in the About section ====== */
 const COLLEGE = {
-  name: "Your College Name",
+  name: "St. Mary's College",
   dept: "Department of Chemistry",
-  place: "City, Kerala, India",
-  text: "Write a short introduction to your college and the chemistry department here. Mention the M.Sc. and B.Sc. programmes, the laboratories, and who looks after the chemical store.",
-  contact: "stmaryssby@gmail.com",
-  website: "http://stmarysbathery.ac.in/"
-};
+  place: "Sulthan Bathery, Kerala, India",
+  text: "Established in 1965, St. Mary's College, Sulthan Bathery is one of the pioneering higher education institutions in Wayanad, Kerala. Affiliated with the University of Calicut, the college is committed to academic excellence, holistic development and the promotion of knowledge and social responsibility.The Department of Chemistry at St. Mary's College provides a strong foundation in chemical sciences through quality teaching, practical laboratory training and research-oriented learning.",
+  contact: "chemistry@yourcollege.edu.in",
+  website: "https://www.yourcollege.edu.in"
 };
 /* ====== PASTE YOUR FIREBASE SETTINGS HERE (see README, Section 7) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyCao1llz6A3kUzSOeLYEE6nyWD_9N87xU8",authDomain:"chemcatalogue-4e94f.firebaseapp.com",projectId:"chemcatalogue-4e94f",appId:"1:234445724022:web:a1849e78139c743d5d4257"};
@@ -255,7 +254,7 @@ function home(){
 
   <section style="padding-top:0"><div class="wrap"><h2>Laboratory apparatus</h2>
   <p class="sub">A separate list of the glassware, instruments and equipment in both labs, with category, quantity, condition and shelf location.</p>
-  <button class="btn" onclick="go('apparatus')">Open the apparatus catalogue</button></div></section>
+  <button class="btn" onclick="openWithNotice('app')">Open the apparatus catalogue</button></div></section>
 
   <section class="band" id="sops"><div class="wrap"><h2>Standard operating procedures</h2>
   <p class="sub">Read the relevant procedure before you open a bottle. If you are unsure, ask the faculty-in-charge first.</p>
@@ -269,7 +268,7 @@ function home(){
   <section class="band aboutbg" id="about"><div class="wrap"><h2>About ${esc(COLLEGE.name)}</h2>
   <p class="sub" style="margin-bottom:.8rem">${esc(COLLEGE.dept)} · ${esc(COLLEGE.place)}</p>
   <p style="max-width:68ch">${esc(COLLEGE.text)}</p>
-  <p style="margin-top:1rem">Contact: <a href="mailto:${esc(COLLEGE.contact)}">$esc(COLLEGE.contact)}</a><br>Website: <a href="${esc(COLLEGE.website)}" target="_blank" rel="noopener">${esc(COLLEGE.website)}</a></p></div></section>`;
+  <p style="margin-top:1rem">Contact: <a href="mailto:${esc(COLLEGE.contact)}">${esc(COLLEGE.contact)}</a><br>Website: <a href="${esc(COLLEGE.website)}" target="_blank" rel="noopener">${esc(COLLEGE.website)}</a></p></div></section>`;
 }
 
 function catalogue(){
@@ -321,7 +320,8 @@ function apparatusPage(){
     <div><label for="ash">Shelf number</label><input id="ash"></div>
     <div><label for="ak">Condition</label><select id="ak">${Object.entries(COND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
    </div>
-   <button class="btn" style="margin-top:.8rem" onclick="addApp()">Add to catalogue</button></details>`:""}  ${ed?`<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 1rem"><button class="btn ghost sm" onclick="exportAppExcel()">📊 Export Excel</button><button class="btn ghost sm" onclick="exportAppJSON()">⬇ Export JSON</button><button class="btn ghost sm" onclick="document.getElementById('aimp').click()">⬆ Import Excel / JSON</button><input type="file" id="aimp" accept=".json,.xlsx,.xls" hidden onchange="importApp(this)"></div>`:""}
+   <button class="btn" style="margin-top:.8rem" onclick="addApp()">Add to catalogue</button></details>`:""}
+  ${ed?`<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 1rem"><button class="btn ghost sm" onclick="exportAppExcel()">📊 Export Excel</button><button class="btn ghost sm" onclick="exportAppJSON()">⬇ Export JSON</button><button class="btn ghost sm" onclick="document.getElementById('aimp').click()">⬆ Import Excel / JSON</button><input type="file" id="aimp" accept=".json,.xlsx,.xls" hidden onchange="importApp(this)"></div>`:""}
   <div class="tools"><input id="as" type="search" placeholder="Search by apparatus name or category" oninput="renderApp()" aria-label="Search apparatus">
    <select id="alf" onchange="renderApp()" aria-label="Filter by lab"><option value="">Both labs</option><option>B.Sc</option><option>M.Sc</option></select>
    <select id="acf" onchange="renderApp()" aria-label="Filter by category"><option value="">All categories</option>${co}</select>
@@ -473,7 +473,7 @@ function importData(i){
   if(isX)r.readAsArrayBuffer(f);else r.readAsText(f);
 }
 document.addEventListener("click",e=>{if(!e.target.closest(".profile"))document.querySelector(".menu")?.classList.remove("open")});
- const NOTICES={
+const NOTICES={
  chem:{title:"Before you use chemicals",go:"catalogue",btn:"I understand, open the chemical catalogue",secs:[
   ["Green protocol for using chemicals",[
    "Read the label and the Safety Data Sheet before you open any bottle.",
@@ -570,6 +570,7 @@ function importApp(i){
   };
   if(isX)r.readAsArrayBuffer(f);else r.readAsText(f);
 }
+
 Object.assign(window,{$,go,addChem,delChem,setAv,renderList,doLogin,logout,teachers,addTeacher,rmTeacher,exportData,importData,exportExcel,addApp,delApp,setAppCond,setAppQty,renderApp,openWithNotice,exportAppExcel,exportAppJSON,importApp});
 render();
 </script>
