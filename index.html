@@ -176,7 +176,7 @@ const SOPS = [
  ["Green protocol for using chemicals",["Plan the experiment first and use the smallest quantity that works (micro-scale where possible).","Choose the least hazardous chemical or solvent that will do the job, for example water or ethanol instead of benzene or chlorinated solvents.","Measure only what you need and never return unused chemical to the stock bottle.","Keep containers closed, label everything and work in a fume hood for volatile or toxic chemicals.","Save energy and water: switch off heaters, stirrers and taps when finished.","Sort waste into the correct labelled bottles. Never pour solvents, heavy metals or oxidisers down the drain.","Recover and reuse solvents and metals where possible, and hand over full waste bottles to the faculty-in-charge."]],
  ["Concentrated Acids (HCl, H₂SO₄, HNO₃)",["Wear splash goggles, nitrile gloves, lab coat and apron; work in a fume hood.","Always add acid to water, slowly. Never add water to acid.","Carry bottles with both hands or in a bottle carrier.","Spill: neutralise with sodium bicarbonate, wipe, rinse. Skin or eye contact: flush with running water for 15 minutes and call the faculty-in-charge."]],
  ["Strong Bases (NaOH, KOH, NH₄OH)",["Dissolving NaOH gives off heat. Add pellets slowly to water and stir.","Keep ammonia solutions in the hood; the vapour irritates the lungs.","Spill: dilute with water, neutralise with dilute acetic acid, mop up."]],
- ["Flammable Solvents (Acetone, Ethanol, Benzene, Ether)",["No flames, hot plates or sparks nearby. Use a water bath or heating mantle.","Keep containers closed and quantities small. Store in a ventilated flammables cabinet.","Fire: use a CO₂ or dry-powder extinguisher, not water. Benzene is a carcinogen: use only in a hood and only when no substitute exists."]],
+ ["Flammable Solvents (acetone, ethanol, benzene, ether)",["No flames, hot plates or sparks nearby. Use a water bath or heating mantle.","Keep containers closed and quantities small. Store in a ventilated flammables cabinet.","Fire: use a CO₂ or dry-powder extinguisher, not water. Benzene is a carcinogen: use only in a hood and only when no substitute exists."]],
  ["Oxidisers (KMnO₄, K₂Cr₂O₇, HNO₃)",["Store separately from organic chemicals, acids and reducing agents.","Never grind oxidisers with organic material or sulphur.","Chromium(VI) is carcinogenic. Collect all residues in the labelled heavy-metal waste bottle."]],
  ["Toxic and Heavy-metal compounds (Hg, Pb, Ba, As, Cd, Cyanides)",["Handle with gloves in a hood. Never pipette by mouth.","Mercury spills: do not sweep. Use a mercury spill kit and report immediately.","Never mix cyanides with acid. Wash hands thoroughly after use.","Log every use in the register. Dispose only through the approved waste route."]]
 ];
@@ -239,7 +239,7 @@ function home(){
   return `
   <div class="hero"><div class="wrap">
     <h1>Every chemical in our labs, in one place.</h1>
-    <p>The M.Sc. and B.Sc. chemistry laboratories of St. Mary's College,Sulthan Bathery share this catalogue: what we hold, how much is left, and how to handle it safely.</p>
+    <p>The M.Sc. and B.Sc. chemistry laboratories of St. Mary's College, Sulthan Bathery share this catalogue: what we hold, how much is left, and how to handle it safely.</p>
     <button class="btn alt" style="margin:.3rem .6rem .3rem 0" onclick="openWithNotice('chem')">Open the chemical catalogue</button><button class="btn" style="margin:.3rem 0;background:transparent;border:1.5px solid #fff" onclick="openWithNotice('app')">Open the apparatus catalogue</button>
   </div>
   <div class="ph" aria-hidden="true" style="margin-top:3.5rem">${cols.map((c,i)=>`<span style="background:${c};--i:${i}">${i+1}</span>`).join("")}</div></div>
@@ -260,7 +260,7 @@ function home(){
   <section class="band" id="sops"><div class="wrap"><h2>Standard operating procedures</h2>
   <p class="sub">Read the relevant procedure before you open a bottle. If you are unsure, ask the faculty-in-charge first.</p>
   ${SOPS.map(s=>`<details class="sop"><summary>${s[0]}</summary><div><ul>${s[1].map(x=>`<li>${x}</li>`).join("")}</ul></div></details>`).join("")}
-  <p style="margin-top:1rem"><b>Always:</b> Goggles and lab coat on, Long hair tied back, No food or drink, Know where the eyewash, Shower and extinguisher are.</p></div></section>
+  <p style="margin-top:1rem"><b>Always:</b> Goggles and lab coat on, long hair tied back, no food or drink, know where the eyewash, shower and extinguisher are.</p></div></section>
 
   <section><div class="wrap"><h2>Hazard symbols and what they mean</h2>
   <p class="sub">These are the GHS pictograms printed on reagent labels and shown beside chemicals in the catalogue.</p>
@@ -281,7 +281,8 @@ function catalogue(){
     <div><label for="n">Name</label><input id="n"></div>
     <div><label for="f">Formula (e.g. CuSO4·5H2O)</label><input id="f"></div>
     <div><label for="l">Lab</label><select id="l"><option>B.Sc</option><option>M.Sc</option><option>M.Sc + B.Sc</option></select></div>
-    <div><label for="q">Quantity (e.g. 500 g)</label><input id="q"></div>
+    <div><label for="q">Quantity per bottle (e.g. 500 mL)</label><input id="q"></div>
+    <div><label for="nb">Number of bottles</label><input id="nb" type="number" min="0" value="1"></div>
     <div><label for="sh">Shelf number (e.g. A-3)</label><input id="sh"></div>
     <div><label for="a">Availability</label><select id="a"><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
    </div>
@@ -292,21 +293,26 @@ function catalogue(){
    <select id="lf" onchange="renderList()" aria-label="Filter by lab"><option value="">Both labs</option><option>B.Sc</option><option>M.Sc</option></select>
    <select id="af" onchange="renderList()" aria-label="Filter by availability"><option value="">Any availability</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
   <p id="count" class="sub" style="margin-bottom:.6rem"></p>
-  <div class="tw"><table><thead><tr><th>Chemical</th><th>Formula</th><th>Lab</th><th>Shelf no.</th><th>Hazard warning</th><th>Availability</th><th>Date added</th>${ed?"<th></th>":""}</tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>Chemical</th><th>Formula</th><th>Lab</th><th>Shelf no.</th><th>Hazard warning</th><th>Bottles × size</th><th>Availability</th><th>Date added</th>${ed?"<th></th>":""}</tr></thead><tbody id="rows"></tbody></table></div>
   <div style="height:3rem"></div></div>`;
+}
+function bt(c){
+  const n=Number.isFinite(c.bottles)?c.bottles:null,sz=esc(c.qty||"");
+  if(sess)return `<input type="number" min="0" value="${n===null?"":n}" placeholder="?" aria-label="Number of bottles of ${esc(c.name)}" onchange="setBottles('${c.id}',this.value)" style="width:80px;padding:.3rem"> <span class="none" style="white-space:nowrap">${sz?"× "+sz:"bottles"}</span>`;
+  return n===null?(sz||'<span class="none">Not set</span>'):`${n} × ${sz||"bottle"}`;
 }
 function renderList(){
   const q=($("#s")?.value||"").toLowerCase(),lf=$("#lf")?.value||"",af=$("#af")?.value||"";
-  const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)).filter(c=>
+  const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)||String(a.qty||"").localeCompare(String(b.qty||""),undefined,{numeric:true})).filter(c=>
     (!q||(c.name+" "+c.formula+" "+c.haz.map(h=>HAZ[h]?.n).join(" ")).toLowerCase().includes(q))&&(!lf||c.lab.includes(lf))&&(!af||c.avail===af));
   $("#count").textContent=`${rows.length} of ${chems.length} chemicals`;
   $("#rows").innerHTML=rows.length?rows.map(c=>`<tr>
    <td><b>${esc(c.name)}</b></td><td class="formula" data-label="Formula">${fm(c.formula)}</td><td data-label="Lab">${esc(c.lab)}</td><td data-label="Shelf no.">${c.shelf?esc(c.shelf):'<span class="none">Not set</span>'}</td>
    <td data-label="Hazard">${c.haz.length?c.haz.map(h=>HAZ[h]?`<span class="hb" title="${esc(HAZ[h].d)}">${HAZ[h].i} ${HAZ[h].n}</span>`:"").join(""):'<span class="none">No major hazard</span>'}</td>
-   <td data-label="Availability">${sess?`<select aria-label="Availability of ${esc(c.name)}" onchange="setAv('${c.id}',this.value)" style="width:auto;padding:.3rem">${Object.entries(AV).map(([k,v])=>`<option value="${k}" ${k===c.avail?"selected":""}>${v[0]}</option>`).join("")}</select>`:`<span class="chip ${AV[c.avail][1]}">${AV[c.avail][0]}</span>`}
-     <div class="none" style="font-size:.85rem">${esc(c.qty||"")}</div></td>
+   <td data-label="Bottles">${bt(c)}</td>
+   <td data-label="Availability">${sess?`<select aria-label="Availability of ${esc(c.name)}" onchange="setAv('${c.id}',this.value)" style="width:auto;padding:.3rem">${Object.entries(AV).map(([k,v])=>`<option value="${k}" ${k===c.avail?"selected":""}>${v[0]}</option>`).join("")}</select>`:`<span class="chip ${AV[c.avail][1]}">${AV[c.avail][0]}</span>`}</td>
    <td data-label="Date added">${new Date(c.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td>
-   ${sess?`<td><button class="btn sm del" onclick="delChem('${c.id}')">Delete</button></td>`:""}</tr>`).join(""):`<tr><td colspan="8" class="none" style="padding:1.5rem">No chemical matches your search. Try a different name or formula${sess?", or add it above":""}.</td></tr>`;
+   ${sess?`<td><button class="btn sm del" onclick="delChem('${c.id}')">Delete</button></td>`:""}</tr>`).join(""):`<tr><td colspan="9" class="none" style="padding:1.5rem">No chemical matches your search. Try a different name or formula${sess?", or add it above":""}.</td></tr>`;
 }
 function apparatusPage(){
   const ed=!!sess;
@@ -316,6 +322,7 @@ function apparatusPage(){
   ${ed?`<details class="addbox"><summary style="cursor:pointer;font:700 1.05rem var(--f1)">+ Add apparatus</summary>
    <div class="row" style="margin-top:1rem">
     <div><label for="an">Apparatus name</label><input id="an"></div>
+    <div><label for="asz">Size / capacity (e.g. 250 mL)</label><input id="asz"></div>
     <div><label for="ac">Category</label><select id="ac">${co}</select></div>
     <div><label for="al">Lab</label><select id="al"><option>B.Sc</option><option>M.Sc</option><option>M.Sc + B.Sc</option></select></div>
     <div><label for="aq">Quantity</label><input id="aq" type="number" min="0" value="1"></div>
@@ -329,42 +336,44 @@ function apparatusPage(){
    <select id="acf" onchange="renderApp()" aria-label="Filter by category"><option value="">All categories</option>${co}</select>
    <select id="akf" onchange="renderApp()" aria-label="Filter by condition"><option value="">Any condition</option>${Object.entries(COND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
   <p id="acount" class="sub" style="margin-bottom:.6rem"></p>
-  <div class="tw"><table><thead><tr><th>Apparatus</th><th>Category</th><th>Lab</th><th>Shelf no.</th><th>Quantity</th><th>Condition</th><th>Date added</th>${ed?"<th></th>":""}</tr></thead><tbody id="arows"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>Apparatus</th><th>Size</th><th>Category</th><th>Lab</th><th>Shelf no.</th><th>Quantity</th><th>Condition</th><th>Date added</th>${ed?"<th></th>":""}</tr></thead><tbody id="arows"></tbody></table></div>
   <div style="height:3rem"></div></div>`;
 }
 function renderApp(){
   const q=($("#as")?.value||"").toLowerCase(),lf=$("#alf")?.value||"",cf=$("#acf")?.value||"",kf=$("#akf")?.value||"";
-  const rows=[...appar].sort((a,b)=>a.name.localeCompare(b.name)).filter(a=>
-    (!q||(a.name+" "+a.category).toLowerCase().includes(q))&&(!lf||a.lab.includes(lf))&&(!cf||a.category===cf)&&(!kf||a.cond===kf));
+  const rows=[...appar].sort((a,b)=>a.name.localeCompare(b.name)||String(a.size||"").localeCompare(String(b.size||""),undefined,{numeric:true})).filter(a=>
+    (!q||(a.name+" "+(a.size||"")+" "+a.category).toLowerCase().includes(q))&&(!lf||a.lab.includes(lf))&&(!cf||a.category===cf)&&(!kf||a.cond===kf));
   $("#acount").textContent=`${rows.length} of ${appar.length} items`;
   $("#arows").innerHTML=rows.length?rows.map(a=>{const k=COND[a.cond]||COND.good;return `<tr>
-   <td><b>${esc(a.name)}</b></td><td data-label="Category">${esc(a.category||"Other")}</td><td data-label="Lab">${esc(a.lab)}</td>
+   <td><b>${esc(a.name)}</b></td><td data-label="Size" style="white-space:nowrap">${a.size?esc(a.size):'<span class="none">Not set</span>'}</td><td data-label="Category">${esc(a.category||"Other")}</td><td data-label="Lab">${esc(a.lab)}</td>
    <td data-label="Shelf no.">${a.shelf?esc(a.shelf):'<span class="none">Not set</span>'}</td>
    <td data-label="Quantity">${sess?`<input type="number" min="0" value="${Number(a.qty)||0}" aria-label="Quantity of ${esc(a.name)}" onchange="setAppQty('${a.id}',this.value)" style="width:90px;padding:.3rem">`:esc(a.qty)}</td>
    <td data-label="Condition">${sess?`<select aria-label="Condition of ${esc(a.name)}" onchange="setAppCond('${a.id}',this.value)" style="width:auto;padding:.3rem">${Object.entries(COND).map(([c,v])=>`<option value="${c}" ${c===a.cond?"selected":""}>${v[0]}</option>`).join("")}</select>`:`<span class="chip ${k[1]}">${k[0]}</span>`}</td>
    <td data-label="Date added">${new Date(a.date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td>
-   ${sess?`<td><button class="btn sm del" onclick="delApp('${a.id}')">Delete</button></td>`:""}</tr>`}).join(""):`<tr><td colspan="8" class="none" style="padding:1.5rem">No apparatus matches your search.${sess?" You can add it above.":""}</td></tr>`;
+   ${sess?`<td><button class="btn sm del" onclick="delApp('${a.id}')">Delete</button></td>`:""}</tr>`}).join(""):`<tr><td colspan="9" class="none" style="padding:1.5rem">No apparatus matches your search.${sess?" You can add it above.":""}</td></tr>`;
 }
 async function addApp(){
-  const n=$("#an").value.trim(),lab=$("#al").value;
+  const n=$("#an").value.trim(),lab=$("#al").value,sz=$("#asz").value.trim();
   if(!n){toast("Enter the apparatus name.");return}
-  if(appar.some(a=>a.name.toLowerCase()===n.toLowerCase()&&a.lab===lab)){toast(n+" is already listed for "+lab+".");return}
-  try{await addDoc(collection(db,"apparatus"),{name:n,category:$("#ac").value,lab,qty:Math.max(0,parseInt($("#aq").value)||0),shelf:$("#ash").value.trim(),cond:$("#ak").value,date:new Date().toISOString().slice(0,10)});
-    toast(n+" added to the catalogue.");$("#an").value="";$("#ash").value="";$("#aq").value="1"}
+  if(appar.some(a=>a.name.toLowerCase()===n.toLowerCase()&&String(a.size||"").trim().toLowerCase()===sz.toLowerCase()&&a.lab===lab)){toast(n+(sz?" ("+sz+")":"")+" is already listed for "+lab+". Change its quantity in the table, or use a different size.");return}
+  try{await addDoc(collection(db,"apparatus"),{name:n,size:sz,category:$("#ac").value,lab,qty:Math.max(0,parseInt($("#aq").value)||0),shelf:$("#ash").value.trim(),cond:$("#ak").value,date:new Date().toISOString().slice(0,10)});
+    toast(n+" added to the catalogue.");$("#an").value="";$("#asz").value="";$("#ash").value="";$("#aq").value="1"}
   catch(e){toast("Could not add the apparatus. Check your connection and login.")}
 }
 async function delApp(id){const a=appar.find(x=>x.id===id);if(a&&confirm(`Delete ${a.name} from the catalogue?`)){try{await deleteDoc(doc(db,"apparatus",id));toast(a.name+" deleted.")}catch(e){toast("Could not delete. Check your login.")}}}
 async function setAppCond(id,v){try{await updateDoc(doc(db,"apparatus",id),{cond:v})}catch(e){toast("Could not update the condition.")}}
 async function setAppQty(id,v){try{await updateDoc(doc(db,"apparatus",id),{qty:Math.max(0,parseInt(v)||0)})}catch(e){toast("Could not update the quantity.")}}
 async function addChem(){
-  const n=$("#n").value.trim(),f=$("#f").value.trim();
+  const n=$("#n").value.trim(),f=$("#f").value.trim(),q=$("#q").value.trim(),lab=$("#l").value,nb=parseInt($("#nb").value);
   if(!n||!f){toast("Enter both the chemical name and its formula.");return}
-  if(chems.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast(n+" is already in the catalogue.");return}
-  try{await addDoc(collection(db,"chemicals"),{name:n,formula:f,lab:$("#l").value,qty:$("#q").value.trim(),shelf:$("#sh").value.trim(),avail:$("#a").value,haz:[...document.querySelectorAll(".hk:checked")].map(x=>x.value),date:new Date().toISOString().slice(0,10)});
-    toast(n+" added to the catalogue.");document.querySelectorAll("#n,#f,#q,#sh").forEach(x=>x.value="");document.querySelectorAll(".hk").forEach(x=>x.checked=false)}
+  if(!(nb>=0)){toast("Enter the number of bottles.");return}
+  if(chems.some(c=>c.name.toLowerCase()===n.toLowerCase()&&String(c.qty||"").trim().toLowerCase()===q.toLowerCase()&&c.lab===lab)){toast(n+(q?" ("+q+")":"")+" is already listed for "+lab+". Change its bottle count in the table, or use a different bottle size.");return}
+  try{await addDoc(collection(db,"chemicals"),{name:n,formula:f,lab,qty:q,bottles:nb,shelf:$("#sh").value.trim(),avail:$("#a").value,haz:[...document.querySelectorAll(".hk:checked")].map(x=>x.value),date:new Date().toISOString().slice(0,10)});
+    toast(n+(q?" ("+q+")":"")+" added to the catalogue.");document.querySelectorAll("#n,#f,#q,#sh").forEach(x=>x.value="");$("#nb").value="1";document.querySelectorAll(".hk").forEach(x=>x.checked=false)}
   catch(e){toast("Could not add the chemical. Check your connection and login.")}
 }
 async function delChem(id){const c=chems.find(x=>x.id===id);if(c&&confirm(`Delete ${c.name} from the catalogue?`)){try{await deleteDoc(doc(db,"chemicals",id));toast(c.name+" deleted.")}catch(e){toast("Could not delete. Check your login.")}}}
+async function setBottles(id,v){try{await updateDoc(doc(db,"chemicals",id),{bottles:Math.max(0,parseInt(v)||0)})}catch(e){toast("Could not update the bottle count.")}}
 async function setAv(id,v){try{await updateDoc(doc(db,"chemicals",id),{avail:v})}catch(e){toast("Could not update availability.")}}
 
 function loginPage(){
@@ -422,9 +431,9 @@ function loadXLSX(){
 async function exportExcel(){
   try{
     await loadXLSX();
-    const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({"Chemical":c.name,"Formula":c.formula,"Lab":c.lab,"Shelf no.":c.shelf||"","Hazards":(c.haz||[]).map(h=>HAZ[h]?HAZ[h].n:h).join(", "),"Availability":AV[c.avail]?AV[c.avail][0]:c.avail,"Quantity":c.qty||"","Date added":c.date||""}));
+    const rows=[...chems].sort((a,b)=>a.name.localeCompare(b.name)||String(a.qty||"").localeCompare(String(b.qty||""),undefined,{numeric:true})).map(c=>({"Chemical":c.name,"Formula":c.formula,"Lab":c.lab,"Shelf no.":c.shelf||"","Hazards":(c.haz||[]).map(h=>HAZ[h]?HAZ[h].n:h).join(", "),"Availability":AV[c.avail]?AV[c.avail][0]:c.avail,"Quantity per bottle":c.qty||"","Bottles":Number.isFinite(c.bottles)?c.bottles:"","Date added":c.date||""}));
     const ws=XLSX.utils.json_to_sheet(rows);
-    ws["!cols"]=[{wch:28},{wch:18},{wch:14},{wch:10},{wch:36},{wch:14},{wch:12},{wch:12}];
+    ws["!cols"]=[{wch:28},{wch:18},{wch:14},{wch:10},{wch:36},{wch:14},{wch:18},{wch:9},{wch:12}];
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Catalogue");
     XLSX.writeFile(wb,"chem-catalogue.xlsx");
   }catch(e){toast("Could not create the Excel file. Check your internet connection.")}
@@ -442,7 +451,7 @@ function excelRow(r){
   if(dv instanceof Date&&!isNaN(dv))date=new Date(dv.getTime()-dv.getTimezoneOffset()*60000).toISOString().slice(0,10);
   else if(/^\d{4}-\d{2}-\d{2}/.test(String(dv)))date=String(dv).slice(0,10);
   const av=String(g("availability","status")).toLowerCase();
-  return {name:String(g("chemical","name","chemicalname")).trim(),formula:String(g("formula")).trim(),lab:String(g("lab")).trim()||"B.Sc",shelf:String(g("shelfno","shelf","shelfnumber")).trim(),qty:String(g("quantity","qty")).trim(),avail:av.includes("out")?"out":av.includes("low")?"low":"in",haz:parseHaz(g("hazards","hazard")),date};
+  return {name:String(g("chemical","name","chemicalname")).trim(),formula:String(g("formula")).trim(),lab:String(g("lab")).trim()||"B.Sc",shelf:String(g("shelfno","shelf","shelfnumber")).trim(),qty:String(g("quantity","qty","quantityperbottle","bottlesize")).trim(),bottles:g("bottles","numberofbottles","noofbottles","nobottles")===""?1:g("bottles","numberofbottles","noofbottles","nobottles"),avail:av.includes("out")?"out":av.includes("low")?"low":"in",haz:parseHaz(g("hazards","hazard")),date};
 }
 function importData(i){
   const f=i.files[0];if(!f)return;
@@ -460,11 +469,12 @@ function importData(i){
         rows=d.chems;
       }
       rows=rows.filter(c=>c.name&&c.formula);
-      const have=new Set(chems.map(c=>c.name.toLowerCase()));
-      const fresh=rows.filter(c=>{const k=String(c.name).toLowerCase();if(have.has(k))return false;have.add(k);return true});
+      const ck=c=>String(c.name).trim().toLowerCase()+"|"+String(c.qty||"").trim().toLowerCase()+"|"+(c.lab||"B.Sc");
+      const have=new Set(chems.map(ck));
+      const fresh=rows.filter(c=>{const k=ck(c);if(have.has(k))return false;have.add(k);return true});
       for(let k=0;k<fresh.length;k+=400){
         const b=writeBatch(db);
-        fresh.slice(k,k+400).forEach(c=>b.set(doc(collection(db,"chemicals")),{name:String(c.name).trim(),formula:String(c.formula).trim(),lab:c.lab||"B.Sc",qty:c.qty||"",shelf:c.shelf||"",avail:c.avail||"in",haz:Array.isArray(c.haz)?c.haz:[],date:c.date||new Date().toISOString().slice(0,10)}));
+        fresh.slice(k,k+400).forEach(c=>b.set(doc(collection(db,"chemicals")),{name:String(c.name).trim(),formula:String(c.formula).trim(),lab:c.lab||"B.Sc",qty:String(c.qty||"").trim(),bottles:Number.isFinite(parseInt(c.bottles))?Math.max(0,parseInt(c.bottles)):1,shelf:c.shelf||"",avail:c.avail||"in",haz:Array.isArray(c.haz)?c.haz:[],date:c.date||new Date().toISOString().slice(0,10)}));
         await b.commit();
       }
       const skipped=rows.length-fresh.length;
@@ -517,7 +527,7 @@ function openWithNotice(k){
   d.innerHTML=`<h2 style="font-size:1.4rem">${n.title}</h2>`+n.secs.map(x=>`<h3 style="margin:1rem 0 .4rem;font-size:1.05rem">${x[0]}</h3><ul style="padding-left:1.2rem">${x[1].map(t=>`<li>${t}</li>`).join("")}</ul>`).join("")+`<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1.2rem"><button class="btn ghost" onclick="$('#dlg').close()">Cancel</button><button class="btn" onclick="$('#dlg').close();go('${n.go}')">${n.btn}</button></div>`;
   d.showModal();d.scrollTop=0;
 }
-const cleanApp=c=>({name:String(c.name||"").trim(),category:CATS.includes(c.category)?c.category:"Other",lab:c.lab||"B.Sc",qty:Math.max(0,parseInt(c.qty)||0),shelf:String(c.shelf||"").trim(),cond:COND[c.cond]?c.cond:"good",date:c.date||new Date().toISOString().slice(0,10)});
+const cleanApp=c=>({name:String(c.name||"").trim(),size:String(c.size||"").trim(),category:CATS.includes(c.category)?c.category:"Other",lab:c.lab||"B.Sc",qty:Math.max(0,parseInt(c.qty)||0),shelf:String(c.shelf||"").trim(),cond:COND[c.cond]?c.cond:"good",date:c.date||new Date().toISOString().slice(0,10)});
 function exportAppJSON(){
   const b=new Blob([JSON.stringify({apparatus:appar.map(({id,...r})=>r)},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="apparatus-backup.json";a.click();
@@ -525,9 +535,9 @@ function exportAppJSON(){
 async function exportAppExcel(){
   try{
     await loadXLSX();
-    const rows=[...appar].sort((a,b)=>a.name.localeCompare(b.name)).map(a=>({"Apparatus":a.name,"Category":a.category||"Other","Lab":a.lab,"Shelf no.":a.shelf||"","Quantity":Number(a.qty)||0,"Condition":(COND[a.cond]||COND.good)[0],"Date added":a.date||""}));
+    const rows=[...appar].sort((a,b)=>a.name.localeCompare(b.name)||String(a.size||"").localeCompare(String(b.size||""),undefined,{numeric:true})).map(a=>({"Apparatus":a.name,"Size / capacity":a.size||"","Category":a.category||"Other","Lab":a.lab,"Shelf no.":a.shelf||"","Quantity":Number(a.qty)||0,"Condition":(COND[a.cond]||COND.good)[0],"Date added":a.date||""}));
     const ws=XLSX.utils.json_to_sheet(rows);
-    ws["!cols"]=[{wch:28},{wch:24},{wch:14},{wch:10},{wch:10},{wch:22},{wch:12}];
+    ws["!cols"]=[{wch:28},{wch:16},{wch:24},{wch:14},{wch:10},{wch:10},{wch:22},{wch:12}];
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Apparatus");
     XLSX.writeFile(wb,"apparatus-catalogue.xlsx");
   }catch(e){toast("Could not create the Excel file. Check your internet connection.")}
@@ -541,7 +551,7 @@ function appExcelRow(r){
   const cat=String(g("category")).trim().toLowerCase();
   const k=String(g("condition","status")).toLowerCase();
   const q=g("quantity","qty");
-  return {name:String(g("apparatus","name","apparatusname")).trim(),category:CATS.find(c=>c.toLowerCase()===cat)||"Other",lab:String(g("lab")).trim()||"B.Sc",shelf:String(g("shelfno","shelf","shelfnumber")).trim(),qty:q===""?1:q,cond:k.includes("damag")||k.includes("out")?"damaged":k.includes("repair")?"repair":"good",date};
+  return {name:String(g("apparatus","name","apparatusname")).trim(),size:String(g("sizecapacity","size","capacity","measurement")).trim(),category:CATS.find(c=>c.toLowerCase()===cat)||"Other",lab:String(g("lab")).trim()||"B.Sc",shelf:String(g("shelfno","shelf","shelfnumber")).trim(),qty:q===""?1:q,cond:k.includes("damag")||k.includes("out")?"damaged":k.includes("repair")?"repair":"good",date};
 }
 function importApp(i){
   const f=i.files[0];if(!f)return;
@@ -559,8 +569,8 @@ function importApp(i){
         rows=d.apparatus;
       }
       rows=rows.filter(c=>c.name).map(cleanApp).filter(c=>c.name);
-      const have=new Set(appar.map(a=>a.name.toLowerCase()+"|"+a.lab));
-      const fresh=rows.filter(c=>{const k=c.name.toLowerCase()+"|"+c.lab;if(have.has(k))return false;have.add(k);return true});
+      const have=new Set(appar.map(a=>a.name.toLowerCase()+"|"+String(a.size||"").trim().toLowerCase()+"|"+a.lab));
+      const fresh=rows.filter(c=>{const k=c.name.toLowerCase()+"|"+c.size.toLowerCase()+"|"+c.lab;if(have.has(k))return false;have.add(k);return true});
       for(let k=0;k<fresh.length;k+=400){
         const b=writeBatch(db);
         fresh.slice(k,k+400).forEach(c=>b.set(doc(collection(db,"apparatus")),c));
